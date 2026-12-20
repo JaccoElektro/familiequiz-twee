@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fragment · Quizmaster</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#073539;color:#fff4dc;font:16px system-ui,sans-serif}
+main{padding:18px}h1{font-size:23px;margin:0 0 8px}p{color:#d4ede7;margin:0 0 12px}
+iframe{width:100%;height:auto;aspect-ratio:16/9;border:0;border-radius:12px;background:#102722}
+button,a{display:inline-block;border:0;border-radius:18px;padding:10px 15px;background:#ffdd79;color:#12383a;font-weight:bold;text-decoration:none;cursor:pointer;font-size:15px}
+#status{margin-top:10px} [hidden]{display:none}
+</style>
+</head>
+<body>
+<main><h1>Fragment voor de quizmaster</h1>
+<p>Houd dit venster op de laptop. Laat het quizscherm op de tv staan.</p>
+<div id="player"></div>
+<p id="status" role="status">YouTube wordt geladen…</p>
+<button id="restart" hidden>▶ Speel vanaf de ingestelde tijd</button>
+<a id="backup" target="_blank" rel="noopener" hidden>Open op YouTube</a>
+<button id="finish" hidden>Klaar met luisteren</button>
+</main>
+<script>
+'use strict';
+const params=new URLSearchParams(location.search);
+const id=params.get('id')||'';
+const start=Math.max(0,Math.floor(+params.get('start')||0));
+const end=Math.max(start+1,Math.min(start+60,Math.floor(+params.get('end')||start+8)));
+const label=document.getElementById('status'),backup=document.getElementById('backup'),restart=document.getElementById('restart'),finish=document.getElementById('finish');
+const time=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
+const send=status=>window.opener?.postMessage({clip:id,status},'*');
+let player,started=false,timer,timeout,done=false;
+function unavailable(){
+  if(done)return;
+  clearTimeout(timeout);
+  label.textContent='Geen fragment? Gebruik een eigen bestand in Muziekcheck of probeer YouTube vanaf '+time(start)+'. Stop bij '+time(end)+'.';
+  backup.hidden=false;finish.hidden=false;
+}
+function complete(){
+  if(done)return;
+  done=true;clearInterval(timer);clearTimeout(timeout);
+  player?.pauseVideo?.();send('ended');label.textContent='Fragment afgelopen.';
+}
+function play(){
+  started=false;clearInterval(timer);
+  player.loadVideoById({videoId:id,startSeconds:start,endSeconds:end});
+}
+function onYouTubeIframeAPIReady(){
+  player=new YT.Player('player',{width:640,height:360,host:'https://www.youtube-nocookie.com',
+    playerVars:{origin:location.origin,playsinline:1,rel:0},events:{
+      onReady:()=>{
+        clearTimeout(timeout);restart.hidden=false;finish.hidden=false;
+        label.textContent='Van '+time(start)+' tot '+time(end)+'. Druk zo nodig op afspelen.';play();
+      },
+      onStateChange:e=>{
+        if(e.data===YT.PlayerState.PLAYING){
+          started=true;clearInterval(timer);send('started');
+          timer=setInterval(()=>{if(player.getCurrentTime()>=end)complete();},90);
+        }
+        if(e.data===YT.PlayerState.ENDED&&started)complete();
+      },
+      onError:unavailable,
+      onAutoplayBlocked:()=>{label.textContent='Klik op afspelen om het fragment te starten.';}
+    }});
+}
+if(/^[A-Za-z0-9_-]{11}$/.test(id)){
+  backup.href='https://www.youtube.com/watch?v='+id+'&t='+start+'s';
+  restart.onclick=play;finish.onclick=complete;
+  timeout=setTimeout(unavailable,11000);
+  const api=document.createElement('script');api.src='https://www.youtube.com/iframe_api';api.onerror=unavailable;document.head.append(api);
+}else label.textContent='Geen geldig fragment opgegeven.';
+</script>
+</body>
+</html>
