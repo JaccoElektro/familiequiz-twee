@@ -52,6 +52,11 @@ button:disabled{opacity:1;cursor:default}
 #opties button:nth-child(2){background:linear-gradient(110deg,#1765b6,#144686)}
 #opties button:nth-child(3){background:linear-gradient(110deg,#008260,#006855)}
 #opties button:nth-child(4){background:linear-gradient(110deg,#8745b8,#5c2c95)}
+#opties button:nth-child(5){background:linear-gradient(110deg,#b94f10,#8b3508)}
+@media(max-height:760px){
+  #opties:has(button:nth-child(5)){gap:.6rem}
+  #opties:has(button:nth-child(5)) button{min-height:3rem;padding:.4rem .7rem}
+}
 #opties b{display:grid;place-items:center;height:2.05rem;width:2.05rem;flex:none;background:#fff3d4;color:#14254e;border-radius:50%;font-weight:680}
 #opties span{flex:1;overflow-wrap:anywhere}
 #opties .gekozen{outline:3px solid var(--goud);outline-offset:1px}
