@@ -1,0 +1,68 @@
+:root{color-scheme:dark;--goud:#ffdb78;--mist:#c2ddfa;--mint:#83f4d0;--rand:#789bd360;--titel:Fredoka,system-ui,sans-serif;background:#061c46;color:#fff7e6;font:700 16px/1.36 Nunito,system-ui,sans-serif}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;min-height:100svh;isolation:isolate;position:relative;padding:max(14px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) calc(min(36vw,190px) + 2rem) max(18px,env(safe-area-inset-left));background:radial-gradient(ellipse at 50% 95%,#2c70a9,transparent 71%),linear-gradient(170deg,#061536,#092961 62%,#143c74)}
+body::before{content:'';position:absolute;inset:0;z-index:-2;opacity:.72;background-image:radial-gradient(circle,#fffbe9 1px,transparent 1.4px),radial-gradient(circle,#b8e4ff 1px,transparent 1.4px),radial-gradient(circle,#ffdb8d 1px,transparent 2.4px),radial-gradient(circle,#fff 1px,transparent 1.5px);background-size:103px 159px,139px 251px,203px 269px,88px 109px;background-position:0 12px,10px 49px,25px 123px,-24px 4px;mask-image:linear-gradient(black,#0005 50%,black)}
+.winter{position:absolute;z-index:-1;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,600px);pointer-events:none}
+header,main{max-width:510px;margin:auto}
+header,.merk,.identiteit,.kop,#wijzig,#verbinding{display:flex;align-items:center;justify-content:space-between;gap:.55rem}
+header{padding-bottom:.9rem;border-bottom:1px solid var(--rand)}
+.merk{font:620 1rem/1.03 var(--titel);white-space:nowrap;letter-spacing:-.02em}
+.merk svg{width:2.55rem}
+.merk em{display:block;color:var(--goud);font:670 1.45em/1 var(--titel);transform:none;letter-spacing:-.02em}
+#verbinding{font-size:.84rem;color:var(--mist);text-align:right;gap:6px}
+#verbinding::before{content:'';height:8px;width:8px;flex:none;border-radius:50%;background:#ffcf6a;box-shadow:0 0 0 4px #ffcf6a1a}
+#verbinding[data-link=goed]::before{background:var(--mint);box-shadow:0 0 0 4px #83f4d01f}
+#verbinding[data-link=fout]::before{background:#ff8b89;box-shadow:0 0 0 4px #ff8b891a}
+h1,h2,p{margin:0;overflow-wrap:anywhere}
+h1,#titel{font:650 clamp(2.15rem,9vw,3.8rem)/1.07 var(--titel);color:#fff3dd;letter-spacing:-.025em;text-shadow:0 .065em #8b2640,0 .11em #551737,0 .18em .3em #021531;transform:none;margin:.2em 0 .58em}
+#aanmelden,#bericht{text-align:center;padding-top:clamp(2rem,10svh,6rem)}
+#bericht{max-width:400px;margin:auto}
+.rubriek{font:650 .83rem/1.4 var(--titel);letter-spacing:.11em;text-transform:uppercase;color:var(--goud)}
+#toelichting,.afspraak{color:#d7eaff;text-wrap:pretty;margin:auto}
+#toelichting{font-size:1.13rem;max-width:22em}
+.afspraak{font-size:.91rem;margin:1.15rem auto 0;max-width:26em}
+form{width:auto;margin:0;padding:0;display:grid;gap:.85rem;border:0;border-radius:0;background:none;box-shadow:none;backdrop-filter:none}
+#inschrijven,#vrij{padding:1.2rem;background:#061c42e8;border:1px solid #769fd2a1;border-radius:1.45rem;box-shadow:0 1rem 2rem #05163733}
+label{color:#ffeac4;font:570 1.25rem/1.2 var(--titel)}
+button,input{width:100%;height:auto;min-height:3.3rem;padding:.7rem 1rem;border-radius:.9rem;letter-spacing:normal;font:580 1.18rem/1.17 var(--titel);box-shadow:none;touch-action:manipulation}
+input{background:#041433;border:2px solid #759bd2;color:#fff7e6;text-align:left}
+input::placeholder{color:#9cb7dc}
+input:focus,button:focus-visible{outline:3px solid #ffdc72;outline-offset:3px}
+button{color:inherit;border:0;background:#173666;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:active:not(:disabled){transform:translateY(2px)}
+button:disabled{opacity:1;cursor:default}
+.goud{background:linear-gradient(#ffe88c,#ffbd46);color:#42250a;box-shadow:0 4px #b4642a;font-weight:650;margin-bottom:.3rem}
+.goud:disabled{filter:saturate(.25)}
+#opnieuw{margin-top:1.9rem}
+#fout{color:#ffc0bf}
+#fout:empty,#bevestiging:empty{display:none}
+.identiteit{padding:.45rem 0 1rem}
+#wijzig{width:auto;min-height:44px;background:transparent;color:var(--mist);font:800 .98rem/1.2 Nunito,sans-serif;padding:.2rem 0;text-align:left;overflow-wrap:anywhere}
+#wijzig svg{flex:none}
+#score{font:600 1rem var(--titel);white-space:nowrap;color:var(--goud)}
+#score:not(:empty)::before{content:'★ ';font-family:system-ui}
+#nummer{font:620 1rem var(--titel);color:var(--mist)}
+#tijd{display:grid;place-items:center;min-width:2.75rem;height:2.75rem;border-radius:50%;border:3px solid var(--goud);color:var(--goud);font:630 1.25rem var(--titel);background:#071d40;flex:none}
+#tijd.haast{color:#ffaaa6;border-color:currentColor}
+#vraag{font:590 clamp(1.34rem,5.6vw,1.9rem)/1.13 var(--titel);letter-spacing:-.01em;text-wrap:pretty;margin:.6rem 0 1.2rem}
+#opties{display:grid;gap:.76rem}
+#opties button{display:flex;text-align:left;align-items:center;padding:.74rem;gap:.72rem;border-radius:1.15rem;min-height:4rem;box-shadow:inset 0 2px #ffffff38,0 4px #02183c;color:#fff}
+#opties button:nth-child(1){background:linear-gradient(110deg,#c83251,#aa183c)}
+#opties button:nth-child(2){background:linear-gradient(110deg,#1765b6,#144686)}
+#opties button:nth-child(3){background:linear-gradient(110deg,#008260,#006855)}
+#opties button:nth-child(4){background:linear-gradient(110deg,#8745b8,#5c2c95)}
+#opties b{display:grid;place-items:center;height:2.05rem;width:2.05rem;flex:none;background:#fff3d4;color:#14254e;border-radius:50%;font-weight:680}
+#opties span{flex:1;overflow-wrap:anywhere}
+#opties .gekozen{outline:3px solid var(--goud);outline-offset:1px}
+#opties .gekozen::after{content:'✓';color:#fffcd2;font:900 1.3rem Nunito,sans-serif}
+#opties .onderweg::after{content:'…'}
+#bevestiging,#uitslag{color:#dfecff;padding:.85rem 1rem;background:#061c42dc;border-radius:1rem;margin-top:1rem;text-align:center}
+#bevestiging.bewaard{color:var(--mint)}
+#uitslag{border:1px solid #f4cb6a;color:var(--goud)}
+#goed{font:640 1.55rem/1.2 var(--titel);display:block;overflow-wrap:anywhere;margin-top:.25em}
+body.speelt{padding-bottom:max(1.5rem,env(safe-area-inset-bottom))}
+.speelt .winter{display:none}
+@media(min-width:601px){.winter{mask-image:linear-gradient(90deg,transparent,#000 15% 85%,transparent)}}
+@media(max-height:680px){#aanmelden,#bericht{padding-top:1.5rem}.identiteit{padding:0}#opties button{min-height:3.3rem;padding:.5rem}.kop{margin-top:.25rem}}
+@media(max-width:350px){.merk{font-size:.83rem}.merk svg{width:2rem}#verbinding{font-size:.76rem}body{padding-inline:12px}}

@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#061c46">
+  <meta name="referrer" content="no-referrer">
+  <title>Meespelen · De Familie Kerstquiz</title>
+  <link rel="stylesheet" href="../lock.css">
+  <link rel="stylesheet" href="speler.css">
+  <script defer src="lijn.js"></script>
+  <script defer src="speler.js"></script>
+</head>
+<body>
+  <svg class="winter" viewBox="0 0 430 170" aria-hidden="true">
+    <defs>
+      <linearGradient id="ijs" x2="0" y2="1"><stop stop-color="#86c5ee"/><stop offset="1" stop-color="#4476bd"/></linearGradient>
+      <pattern id="ramen" width="12" height="14" patternUnits="userSpaceOnUse"><path fill="#f3a75c" d="M1 1h6v9H1z"/><path fill="#ffe397" d="M2 2h4v7H2z"/></pattern>
+      <g id="huis">
+        <path fill="currentColor" d="M0 4h39v-46l-19-19L0-42z"/><path d="M-1-42l21-20 21 20" fill="none" stroke="#d8efff" stroke-width="4" stroke-linecap="round"/>
+        <path d="M6-39h27V1H6z" fill="url(#ramen)"/><path fill="#ffe5a0" d="M17-49h6v7h-6z"/><path d="M14-15h11V4H14z" fill="#192953"/>
+      </g>
+      <g id="spar">
+        <path d="M0-63L15-35H9L22-11H12L27 8H-27L-12-11H-22L-9-35H-15z" fill="#0d4061"/>
+        <path d="M0-63L11-42 0-48-11-42zM-9-35Q0-40 9-35L17-21Q0-34-17-21zM-12-11Q0-18 12-11L21 1Q0-11-21 1z" fill="#b9ddf9"/>
+      </g>
+    </defs>
+    <path d="M0 116Q100 86 258 104T430 101V170H0" fill="#4a78ae"/>
+    <use href="#spar" transform="translate(144 115) scale(.71)"/><use href="#spar" transform="translate(173 118) scale(.9)"/>
+    <use href="#huis" transform="translate(-8 117)" color="#994a4c"/><use href="#huis" transform="translate(32 117) scale(1.2)" color="#2a4673"/>
+    <use href="#huis" transform="translate(81 115) scale(1.17 .87)" color="#a95b48"/>
+    <use href="#huis" transform="translate(193 118) scale(.74)" color="#203970"/>
+    <use href="#huis" transform="translate(225 118) scale(.92)" color="#73536a"/>
+    <use href="#spar" transform="translate(278 114) scale(.68)"/><use href="#spar" transform="translate(410 110) scale(1.4)"/>
+    <g transform="translate(344 56)">
+      <path d="M-13 9L-22 60H22L13 9" fill="#993f36"/><path d="M-19 9L0-15 19 9z" fill="#133462" stroke="#cee7fa" stroke-width="3"/>
+      <path d="M-6 16H6V29H-6zM-6 45H6V60H-6z" fill="#ffdb8d"/>
+      <path d="M-26 40H26M-24 34H24" stroke="#f8f6df" stroke-width="3"/>
+      <g transform="rotate(32)" fill="#c6def5" stroke="#132d5a" stroke-width="2.5">
+        <path id="wiek" d="M0 0V-63H-10V-13H0"/><use href="#wiek" transform="rotate(90)"/><use href="#wiek" transform="rotate(180)"/><use href="#wiek" transform="rotate(270)"/>
+        <circle r="5" fill="#ffce62"/>
+      </g>
+    </g>
+    <path d="M0 108Q65 115 131 111T268 115T430 104V170H0" fill="url(#ijs)"/>
+    <path d="M0 108Q65 115 131 111T268 115T430 104M55 137h36m-60-8h35m214 13h54m-31-10h36m-239 21h67m0-14h28" fill="none" stroke="#dcf4ff" stroke-width="4" stroke-linecap="round"/>
+    <use href="#spar" transform="translate(17 150) scale(1.5)"/><use href="#spar" transform="translate(414 143)"/>
+    <path d="M0 140Q90 166 223 160T430 133V170H0" fill="#cde6ff"/>
+  </svg>
+
+  <header>
+    <div class="merk">
+      <svg viewBox="0 0 46 53" aria-hidden="true">
+        <circle cx="23" cy="6" r="4" fill="none" stroke="#ffd574" stroke-width="2"/>
+        <rect x="15" y="9" width="16" height="8" rx="2" fill="#ffd574"/>
+        <circle cx="23" cy="31" r="20" fill="#1260bc" stroke="#ffe096" stroke-width="2"/>
+        <path fill="#fff" d="M5 25Q8 16 17 13L41 37Q37 46 29 49z"/>
+        <path fill="#e52b43" d="M23 27c6-7 15 1 4 9l-4 3-4-3c-11-8-2-16 4-9"/>
+      </svg>
+      <div>De Familie <em>Kerstquiz</em></div>
+    </div>
+    <div id="verbinding" role="status">Verbinden…</div>
+  </header>
+
+  <main>
+    <section id="aanmelden" hidden>
+      <p class="rubriek">✦ &nbsp; Fryslân &nbsp; ✦</p>
+      <h1>Doe je mee?</h1>
+      <form id="inschrijven">
+        <label for="naam">Hoe heet je?</label>
+        <input id="naam" maxlength="35" placeholder="Je voornaam" autocomplete="given-name" autocapitalize="words" required>
+        <p id="fout" role="alert"></p>
+        <button id="meedoen" class="goud">Meespelen →</button>
+      </form>
+      <p class="afspraak">Blijf tijdens het antwoorden op deze pagina. Als je van app wisselt of de pagina verlaat, krijgt de quizmaster een melding.</p>
+    </section>
+    <section id="speler" hidden>
+      <div class="identiteit">
+        <button type="button" id="wijzig" title="Naam wijzigen">
+          <span id="wie"></span>
+          <svg width="17" height="17" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 20l5-1L21 7l-4-4L5 15zM14 6l4 4"/></svg>
+        </button>
+        <strong id="score"></strong>
+      </div>
+      <section id="vraagvak" hidden>
+        <div class="kop"><div><p id="categorie" class="rubriek"></p><p id="nummer"></p></div><div id="tijd" role="timer" hidden></div></div>
+        <h2 id="vraag"></h2>
+        <div id="opties"></div>
+        <form id="vrij" hidden>
+          <label for="antwoord">Jouw antwoord</label>
+          <input id="antwoord" maxlength="100" autocomplete="off" enterkeyhint="send" required>
+          <button id="verstuur" class="goud">Verstuur antwoord</button>
+        </form>
+        <p id="bevestiging" role="status"></p>
+        <div id="uitslag" hidden><p>Goed antwoord</p><strong id="goed"></strong></div>
+      </section>
+    </section>
+    <section id="bericht" role="status">
+      <p class="rubriek" id="label">✦ &nbsp; Fryslân &nbsp; ✦</p>
+      <h2 id="titel">Even geduld…</h2>
+      <p id="toelichting">We zoeken de quizmaster.</p>
+      <button id="opnieuw" class="goud" hidden>Opnieuw verbinden</button>
+    </section>
+    <noscript>Schakel JavaScript in om mee te spelen.</noscript>
+  </main>
+</body>
+</html>
