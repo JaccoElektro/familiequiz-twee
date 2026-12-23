@@ -9,12 +9,14 @@
   let onderweg='',weg=null,terugmelding=null,verstuurd=0,start=0,controle;
   function verbinding(){
     const goed=lijn==='online'&&naam&&laatste&&Date.now()-laatste<13000;
-    const fout=lijn==='offline'||(naam&&!goed&&Date.now()-(laatste||start)>=13000);
+    const opstart=!laatste;
+    const fout=lijn==='offline'||(naam&&!goed&&Date.now()-(laatste||start)>=(opstart?30000:13000));
     const toestand=goed?'goed':fout?'fout':'wacht';
     if($('verbinding').dataset.link!==toestand)$('verbinding').dataset.link=toestand;
     tekst('verbinding',goed?'Verbonden':fout?'Geen contact':naam?'Verbinden…':'Meespelen');
     $('opnieuw').hidden=!(fout&&naam&&!spel);
-    if(naam&&!spel)tekst('toelichting',fout?'Geen reactie van de quizmaster. Controleer je internet en vraag of de quiz al openstaat.':'We zoeken de quizmaster.');
+    if(naam&&!spel)tekst('toelichting',fout?'Geen reactie van de quizmaster. Controleer je internet en vraag of de quiz al openstaat.':
+      opstart&&Date.now()-start>8000?'Verbinden duurt iets langer. Houd deze pagina open.':'We zoeken de quizmaster.');
   }
   function melding(label,titel,uitleg){
     document.body.classList.remove('speelt');
