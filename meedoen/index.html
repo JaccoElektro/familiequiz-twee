@@ -7,9 +7,9 @@
   <meta name="referrer" content="no-referrer">
   <title>Meespelen · De Familie Kerstquiz</title>
   <link rel="stylesheet" href="../lock.css">
-  <link rel="stylesheet" href="speler.css">
-  <script defer src="lijn.js?v=58"></script>
-  <script defer src="speler.js?v=58"></script>
+  <link rel="stylesheet" href="speler.css?v=59">
+  <script defer src="lijn.js?v=59"></script>
+  <script defer src="speler.js?v=59"></script>
 </head>
 <body>
   <svg class="winter" viewBox="0 0 430 170" aria-hidden="true">
@@ -64,11 +64,13 @@
   <main>
     <section id="aanmelden" hidden>
       <p class="rubriek">✦ &nbsp; Fryslân &nbsp; ✦</p>
-      <h1>Doe je mee?</h1>
-      <form id="inschrijven">
+      <h1 id="kiestitel">Tik op je naam</h1>
+      <p id="fout" role="alert"></p>
+      <div id="namen" role="group" aria-labelledby="kiestitel" hidden></div>
+      <p id="naamhulp" hidden>Staat je naam op ‘Bezet’? De quizmaster kan die vrijmaken.</p>
+      <form id="inschrijven" hidden>
         <label for="naam">Hoe heet je?</label>
         <input id="naam" maxlength="35" placeholder="Je voornaam" autocomplete="given-name" autocapitalize="words" required>
-        <p id="fout" role="alert"></p>
         <button id="meedoen" class="goud">Meespelen →</button>
       </form>
       <p class="afspraak">Blijf tijdens het antwoorden op deze pagina. Als je van app wisselt of de pagina verlaat, krijgt de quizmaster een melding.</p>
@@ -81,12 +83,30 @@
         </button>
         <strong id="score"></strong>
       </div>
+      <section id="zang" hidden>
+        <p id="zangNummer" class="rubriek"></p>
+        <button id="zingKnop" type="button" disabled aria-describedby="zangStatus">
+          <svg viewBox="0 0 120 102" aria-hidden="true">
+            <g stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <g transform="rotate(36 60 51)" stroke-width="5">
+                <path d="M47 55L53 91H67L73 55Q60 62 47 55" fill="currentColor"/>
+                <circle cx="60" cy="33" r="25" fill="none"/>
+                <path d="M53 19Q46 22 45 30M35 35H85" fill="none"/>
+              </g>
+              <path d="M40 11l1 9m-19 0 7 6m-15 12 9 1m75 24 6 6m-22 4 2 10m21-35 9 1" stroke-width="4"/>
+            </g>
+          </svg>
+          Ik zing het!
+        </button>
+        <h2 id="zangStatus" role="status"></h2>
+        <p id="zangUitleg"></p>
+      </section>
       <section id="vraagvak" hidden>
         <div class="kop"><div><p id="categorie" class="rubriek"></p><p id="nummer"></p></div><div id="tijd" role="timer" hidden></div></div>
         <h2 id="vraag"></h2>
         <div id="opties"></div>
         <form id="vrij" hidden>
-          <label for="antwoord">Jouw antwoord</label>
+          <label id="antwoordLabel" for="antwoord">Jouw antwoord</label>
           <input id="antwoord" maxlength="100" autocomplete="off" enterkeyhint="send" required>
           <button id="verstuur" class="goud">Verstuur antwoord</button>
         </form>
