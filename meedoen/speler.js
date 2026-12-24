@@ -8,10 +8,15 @@
   let link,naam='',spel=null,lijn='verbinden',laatste=0,gestopt=false;
   let onderweg='',weg=null,terugmelding=null,verstuurd=0,start=0,controle;
   let gezongen='';
+  const maxDansers=12,beelden=new Map(),feestKnoppen=[...$('feest').querySelectorAll('[data-effect]')];
+  let vraagTijd=0,keuzeOpen=false,keuzeVerstuurd=-1,keuzeTot=0;
+  let feestRonde='',feestTot=0,feestKnop=null,feestTimer,feestFout=false;
+  let duelToken='',zijde='',duelWeergave='',batVolg=0,batPos=.5,batTijd=0,vinger=null,batTimer,herhaalBat;
+  let klaarTot=0,stopTot=0,uitdagenTot=0,tegenstanders='';
   // Een eerder gedownloade quiz kan alleen een getypte naam ontvangen.
   const oudereLink=!(Number(new URLSearchParams(location.search).get('v'))>=59);
   let gekozen=false,lijstSinds=0,lijstGeladen=false,typen=false;
-  function verbinding(){
+  function verbinding(ververs=true){
     if(!naam&&oudereLink&&!lijstGeladen&&!typen&&lijstSinds&&Date.now()-lijstSinds>5000){
       typen=true;
       toonKiezer();
@@ -23,11 +28,17 @@
     if($('verbinding').dataset.link!==toestand)$('verbinding').dataset.link=toestand;
     tekst('verbinding',goed?'Verbonden':fout?'Geen contact':typen&&!naam?'Meespelen':'Verbinden…');
     if(spel?.fase==='muziek')toonZang(goed);
+    if(ververs){
+      if(!$('duel').hidden)duelStatus();
+      else if(spel?.avatars||spel?.feest)werkFeestBij();
+    }
     $('opnieuw').hidden=!(fout&&!spel&&!$('bericht').hidden);
     if(!spel&&!$('bericht').hidden)tekst('toelichting',fout?'Geen reactie van de quizmaster. Controleer je internet en vraag of de quiz al openstaat.':
       opstart&&Date.now()-start>8000?'Verbinden duurt iets langer. Houd deze pagina open.':'We zoeken de quizmaster.');
   }
   function melding(label,titel,uitleg){
+    sluitDuel();
+    sluitFeest();
     document.body.classList.remove('speelt');
     $('zang').hidden=$('vraagvak').hidden=true;$('bericht').hidden=false;
     tekst('label',label);tekst('titel',titel);tekst('toelichting',uitleg);
@@ -41,6 +52,262 @@
     if(gestopt||!link)return false;
     try{return link.stuur(bericht)!==false;}catch{return false;}
   }
+  function verbonden(){
+    return !gestopt&&lijn==='online'&&navigator.onLine!==false&&laatste&&Date.now()-laatste<13000;
+  }
+  function toonUitdaging(){
+    const namen=Array.isArray(spel.tegenstanders)?spel.tegenstanders.filter(n=>typeof n==='string'&&n):[];
+    const lijst=$('tegenstander'),nieuw=JSON.stringify(namen);
+    if(tegenstanders!==nieuw){
+      tegenstanders=nieuw;
+      const vorig=lijst.value;
+      lijst.replaceChildren(...namen.map(n=>new Option(n,n)));
+      if(namen.includes(vorig))lijst.value=vorig;
+    }
+    $('uitdaging').hidden=!namen.length;
+    const bezig=Date.now()<uitdagenTot;
+    $('uitdagen').disabled=bezig||!verbonden()||!spel.ronde;
+    tekst('uitdagen',bezig?'Uitgedaagd!':'Daag uit');
+    $('duelWinnaar').hidden=!spel.duelWinnaar;
+    tekst('duelWinnaar',spel.duelWinnaar?spel.duelWinnaar+' wint het duel!':'');
+  }
+  $('uitdagen').onclick=()=>{
+    const naam=$('tegenstander').value;
+    if(spel?.fase!=='einde'||spel.battle||!verbonden()||!spel.tegenstanders?.includes(naam)||Date.now()<uitdagenTot)return;
+    if(stuur({type:'uitdagen',ronde:spel.ronde,naam})){
+      uitdagenTot=Date.now()+2000;
+      werkFeestBij();
+    }
+  };
+  function stopSlepen(){
+    clearTimeout(batTimer);clearTimeout(herhaalBat);
+    if(vinger!==null&&$('duelVeld').hasPointerCapture(vinger))$('duelVeld').releasePointerCapture(vinger);
+    vinger=null;
+  }
+  function sluitDuel(){
+    if($('duel').hidden)return;
+    stopSlepen();$('duel').hidden=true;
+    document.body.classList.remove('duel-actief');
+    duelToken='';zijde='';duelWeergave='';
+  }
+  function kanSpelen(){
+    return !!duelToken&&spel?.battle&&spel.duel?.token===duelToken&&zijde!=='publiek'&&
+      !spel.duel.winnaar&&!document.hidden&&verbonden();
+  }
+  function zetBat(y){
+    batPos=Math.max(0,Math.min(1,y));
+    $('duelBat').style.top=80*batPos+'%';
+    $('duelVeld').setAttribute('aria-valuenow',String(Math.round(batPos*100)));
+  }
+  function stuurBat(){
+    if(!kanSpelen())return;
+    batTijd=performance.now();
+    stuur({type:'bat',ronde:duelToken,y:batPos,volg:++batVolg});
+  }
+  function beweegBat(e,klaar=false){
+    const vak=$('duelVeld').getBoundingClientRect();
+    zetBat((e.clientY-vak.top)/vak.height);
+    clearTimeout(batTimer);clearTimeout(herhaalBat);
+    const wacht=50-(performance.now()-batTijd);
+    if(klaar||wacht<=0)stuurBat();
+    else batTimer=setTimeout(stuurBat,Math.ceil(wacht));
+    if(klaar)herhaalBat=setTimeout(stuurBat,160);
+  }
+  const veld=$('duelVeld');
+  veld.onpointerdown=e=>{
+    if(!kanSpelen()||vinger!==null||e.button!==0)return;
+    e.preventDefault();
+    vinger=e.pointerId;veld.setPointerCapture(vinger);
+    beweegBat(e);
+  };
+  veld.onpointermove=e=>{if(vinger===e.pointerId&&kanSpelen())beweegBat(e);};
+  veld.onpointerup=e=>{
+    if(vinger!==e.pointerId)return;
+    vinger=null;
+    if(kanSpelen())beweegBat(e,true);
+  };
+  veld.onpointercancel=veld.onlostpointercapture=e=>{if(vinger===e.pointerId)stopSlepen();};
+  veld.onkeydown=e=>{
+    if(!kanSpelen())return;
+    const y={ArrowUp:batPos-.06,ArrowDown:batPos+.06,Home:0,End:1}[e.key];
+    if(typeof y!=='number')return;
+    e.preventDefault();
+    const vak=veld.getBoundingClientRect();
+    beweegBat({clientY:vak.top+y*vak.height});
+  };
+  veld.onkeyup=e=>{
+    if(!kanSpelen()||!['ArrowUp','ArrowDown','Home','End'].includes(e.key))return;
+    clearTimeout(batTimer);clearTimeout(herhaalBat);stuurBat();herhaalBat=setTimeout(stuurBat,160);
+  };
+  $('duelKlaar').onclick=()=>{
+    if(!kanSpelen()||spel.duel.speelt||spel.duel.klaar||Date.now()<klaarTot)return;
+    if(stuur({type:'klaar',ronde:duelToken})){klaarTot=Date.now()+2000;duelStatus();}
+  };
+  $('duelStop').onclick=()=>{
+    if(!kanSpelen()||!spel.duel.voorDeLol||Date.now()<stopTot)return;
+    if(stuur({type:'bedanken',ronde:duelToken})){stopTot=Date.now()+2000;duelStatus();}
+  };
+  function duelStatus(){
+    if($('duel').hidden)return;
+    const d=spel.duel,publiek=zijde==='publiek',klaar=d.klaar||Date.now()<klaarTot;
+    const weergave=JSON.stringify([duelToken,zijde,verbonden(),d.speelt,d.klaar,d.winnaar,d.voorDeLol,klaar,Date.now()<stopTot]);
+    if(weergave===duelWeergave)return;
+    duelWeergave=weergave;
+    if(!verbonden()||d.winnaar)stopSlepen();
+    tekst('duelStatus',!verbonden()?'Even wachten op verbinding…':d.winnaar?d.winnaar+' wint!':
+      publiek?'Kijk op tv':'Jij speelt '+zijde+(d.speelt?' · Kijk op tv!':' · Probeer je batje uit.'));
+    veld.hidden=publiek||!!d.winnaar;
+    $('duelKlaar').hidden=publiek||!!d.winnaar||d.speelt;
+    $('duelKlaar').disabled=!verbonden()||klaar;
+    tekst('duelKlaar',d.klaar?'Klaar! Wacht op je tegenstander…':klaar?'Even geduld…':'Ik ben klaar');
+    $('duelStop').hidden=publiek||!!d.winnaar||!d.voorDeLol;
+    $('duelStop').disabled=!verbonden()||Date.now()<stopTot;
+  }
+  function toonDuel(){
+    const d=spel.duel;
+    const kant=['links','rechts'].includes(d.zijde)?d.zijde:'publiek';
+    if($('duel').hidden||duelToken!==d.token||kant!==zijde){
+      stopSlepen();zijde=kant;duelToken=d.token;
+      batVolg=batTijd=klaarTot=stopTot=uitdagenTot=0;
+      zetBat(.5);
+      $('bericht').hidden=$('zang').hidden=$('vraagvak').hidden=true;
+      document.body.classList.add('speelt','duel-actief');
+      $('duel').hidden=false;$('duel').dataset.zijde=kant;
+      window.scrollTo(0,0);
+    }
+    $('duel').classList.toggle('vrij',!!d.voorDeLol);
+    tekst('duelType',d.voorDeLol?'Voor de lol':'Finaleduel');
+    tekst('duelLinks',d.links);tekst('duelRechts',d.rechts);
+    tekst('duelStand',(d.stand||[0,0]).join(' – '));
+    duelStatus();
+  }
+  function aantalDansers(){
+    return Number.isInteger(spel?.avatars)?Math.min(maxDansers,Math.max(0,spel.avatars)):0;
+  }
+  function heeftDanser(){
+    return Number.isInteger(spel?.avatar)&&spel.avatar>=0&&spel.avatar<aantalDansers();
+  }
+  function sluitFeest(){
+    $('feest').hidden=$('avatarKeuze').hidden=true;
+    keuzeOpen=false;keuzeVerstuurd=-1;
+    clearTimeout(feestTimer);
+  }
+  function toonBeeld(img,index){
+    const src=beelden.get(index);
+    if(src&&img.getAttribute('src')!==src)img.src=src;
+    img.hidden=!src;
+  }
+  function dansers(){
+    const n=aantalDansers(),grid=$('avatarGrid'),nu=Date.now();
+    const einde=spel.fase==='einde',gekozen=heeftDanser();
+    if(keuzeVerstuurd>=0&&(keuzeVerstuurd===spel.avatar||nu>=keuzeTot)){
+      if(keuzeVerstuurd===spel.avatar)keuzeOpen=false;
+      keuzeVerstuurd=-1;
+    }
+    if(einde){
+      $('avatarBalk').hidden=false;
+      $('wisselDanser').hidden=!gekozen&&!keuzeOpen;
+      $('wisselDanser').setAttribute('aria-expanded',String(keuzeOpen));
+      tekst('wisselDanser',keuzeOpen?'Sluiten':gekozen?'Wijzig':'Kies');
+      $('wisselDanser').setAttribute('aria-label',keuzeOpen?'Keuze sluiten':'Poppetje kiezen');
+      toonBeeld($('mijnDanser'),gekozen?spel.avatar:-1);
+      tekst('dansTekst',gekozen?'Laat mij dansen!':'Kies een poppetje');
+    }
+    $('avatarKeuze').hidden=einde&&!keuzeOpen;
+    if(grid.children.length!==n){
+      grid.replaceChildren();
+      for(let index=0;index<n;index++){
+        const knop=document.createElement('button'),img=document.createElement('img');
+        knop.type='button';knop.dataset.avatar=index;
+        knop.setAttribute('aria-label','Poppetje '+(index+1));
+        img.alt='';img.className='danser';img.hidden=true;
+        knop.append(img);grid.append(knop);
+      }
+    }
+    let klaar=true;
+    for(let i=0;i<n;i++){
+      const knop=grid.children[i];
+      toonBeeld(knop.firstChild,i);
+      knop.setAttribute('aria-pressed',String(i===spel.avatar));
+      knop.disabled=!verbonden()||!beelden.has(i)||keuzeVerstuurd>=0;
+      if(!beelden.has(i))klaar=false;
+    }
+    tekst('avatarStatus',!verbonden()?'Even wachten op verbinding…':
+      keuzeVerstuurd>=0?'Je keuze wordt verstuurd…':!klaar?'De dansers komen eraan…':
+      gekozen?'Je danser staat klaar voor de finale.':'Tik op een poppetje voor de finale. Je kunt ook gewoon meespelen.');
+    if(!klaar&&verbonden()&&!document.hidden&&nu-vraagTijd>8000){
+      vraagTijd=nu;stuur({type:'avatars'});
+    }
+  }
+  $('wisselDanser').onclick=()=>{
+    keuzeOpen=!keuzeOpen;
+    dansers();
+  };
+  $('avatarGrid').onclick=e=>{
+    const knop=e.target.closest('button[data-avatar]');
+    if(!knop||knop.disabled||$('avatarKeuze').hidden||!verbonden())return;
+    const index=Number(knop.dataset.avatar);
+    if(index===spel.avatar){keuzeOpen=false;dansers();return;}
+    keuzeVerstuurd=index;keuzeTot=Date.now()+3000;
+    if(!stuur({type:'avatar',index}))keuzeVerstuurd=-1;
+    dansers();
+  };
+  function magFeesten(code){
+    return verbonden()&&spel?.fase==='einde'&&spel.feest&&spel.ronde&&
+      (code==='avatar'?heeftDanser()&&!spel.battle&&spel.beeld!==false:spel.beeld!==false||spel.geluid!==false);
+  }
+  function werkFeestBij(){
+    if($('feest').hidden&&$('avatarKeuze').hidden)return;
+    if(aantalDansers())dansers();
+    if($('feest').hidden)return;
+    toonUitdaging();
+    const wacht=Date.now()<feestTot,beeld=spel.beeld!==false,geluid=spel.geluid!==false;
+    $('feest').classList.toggle('wacht',wacht);
+    for(const knop of feestKnoppen){
+      const kiezen=knop===$('toonDanser')&&aantalDansers()&&!heeftDanser();
+      knop.disabled=kiezen?!verbonden():wacht||!magFeesten(knop.dataset.effect);
+      knop.classList.toggle('actief',wacht&&knop===feestKnop);
+    }
+    tekst('feestUitleg',beeld?(geluid?'Tik en vier het mee op tv!':'Tik voor een effect op tv. Het geluid staat uit.'):
+      geluid?'Tik voor geluid. De beeldeffecten staan uit.':'De quizmaster heeft de effecten uitgezet.');
+    tekst('feestStatus',!verbonden()?'Even wachten op verbinding…':
+      feestFout?'Niet verstuurd. Probeer het opnieuw.':
+      wacht?(feestKnop===$('toonDanser')?'Dansje':feestKnop.textContent.trim())+' verstuurd!':
+      beeld||geluid?'Kies elke 2 seconden een effect.':'Fijne kerst!');
+  }
+  function toonFeest(){
+    const einde=spel.fase==='einde',n=aantalDansers();
+    const nieuw=einde?$('feest').hidden||feestRonde!==spel.ronde:$('avatarKeuze').hidden||!$('feest').hidden;
+    if(nieuw){
+      keuzeOpen=false;keuzeVerstuurd=-1;
+      if(feestRonde!==spel.ronde){feestRonde=spel.ronde;feestTot=0;feestFout=false;}
+      window.scrollTo(0,0);
+    }
+    $('bericht').hidden=$('zang').hidden=$('vraagvak').hidden=true;
+    document.body.classList.add('speelt');
+    $('feest').hidden=!einde;
+    $('feest').toggleAttribute('data-dansers',!!n);
+    $('avatarBalk').hidden=!n;
+    $('avatarKeuze').hidden=!n;
+    if(einde&&!$('feestKeuze').contains($('avatarKeuze')))$('feestKeuze').append($('avatarKeuze'));
+    if(!einde&&$('feestKeuze').contains($('avatarKeuze')))$('feest').before($('avatarKeuze'));
+    werkFeestBij();
+  }
+  for(const knop of feestKnoppen)knop.onclick=()=>{
+    const effect=knop.dataset.effect;
+    if(effect==='avatar'&&aantalDansers()&&!heeftDanser()){
+      keuzeOpen=!keuzeOpen;dansers();return;
+    }
+    if($('feest').hidden||Date.now()<feestTot||!magFeesten(effect)||document.hidden)return;
+    // Verstuur één keer, zonder herhaling bij een volgende verbinding.
+    feestFout=!stuur({type:'feest',ronde:spel.ronde,effect});
+    if(!feestFout){
+      feestTot=Date.now()+2000;feestKnop=knop;
+      clearTimeout(feestTimer);feestTimer=setTimeout(werkFeestBij,2000);
+      navigator.vibrate?.(30);
+    }
+    werkFeestBij();
+  };
   function hallo(){
     if(!naam){
       if(!typen&&stuur({type:'namen'}))lijstSinds||=Date.now();
@@ -163,16 +430,33 @@
     if(m.type==='stop'){stop('De quiz is gestopt','Bedankt voor het meespelen!');return;}
     if(!naam&&m.type==='namen'&&Array.isArray(m.lijst)){toonNamen(m);return;}
     if(!naam)return;
+    if(m.type==='avatarbeeld'){
+      if(Number.isInteger(m.index)&&m.index>=0&&m.index<maxDansers&&typeof m.src==='string'&&
+        m.src.length<=10000&&/^data:image\/webp;base64,[a-zA-Z0-9+/]+=*$/.test(m.src)){
+        beelden.set(m.index,m.src);
+        werkFeestBij();
+      }
+      return;
+    }
     if(m.type==='fout'){aanmelden('',m.tekst||'Controleer je naam.');return;}
     if(m.type!=='spel'||!m.naam||!gelijk(naam,m.naam))return;
     // Dezelfde invoer behouden bij een nieuw klokbericht en tijdens het typen.
     const nieuw=$('vraagvak').hidden||spel?.ronde!==m.ronde||spel?.vraag!==m.vraag||spel?.opties?.join('\n')!==m.opties?.join('\n');
     spel=m;laatste=Date.now();gekozen=false;
-    $('wijzig').disabled=m.fase==='open'||m.fase==='muziek';
+    $('wijzig').disabled=m.fase==='open'||m.fase==='muziek'||!!m.battle;
     clearTimeout(controle);controle=setTimeout(verbinding,13000);
     if(nieuw||m.ingevuld===onderweg||m.fase!=='open'||(m.kudde&&onderweg&&gelijk(m.ingevuld||'',onderweg)))onderweg='';
     tekst('wie',m.naam);tekst('score',m.score+(m.score===1?' punt':' punten'));
-    verbinding();
+    if(m.fase==='einde'&&m.battle){
+      if(!m.duel){melding('Finaleduel','Kijk op tv','De spelers maken zich klaar.');verbinding(false);return;}
+      if(!$('feest').hidden||!$('avatarKeuze').hidden)sluitFeest();
+      toonDuel();verbinding(false);return;
+    }
+    sluitDuel();
+    const feest=m.fase==='einde'&&m.feest||m.fase==='wacht'&&aantalDansers();
+    if(!feest)sluitFeest();
+    verbinding(false);
+    if(feest){toonFeest();return;}
     if(m.fase==='muziek'){
       $('bericht').hidden=$('vraagvak').hidden=true;
       document.body.classList.add('speelt');
@@ -214,6 +498,7 @@
     tijd();ontvangst();
   }
   function verlaat(){
+    stopSlepen();
     if(!naam||spel?.fase!=='open'||weg||gestopt)return;
     weg={ronde:spel.ronde,vanaf:Date.now()};
     stuur({type:'weg',ronde:weg.ronde});
