@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="../lock.css">
   <link rel="stylesheet" href="speler.css?v=59">
   <script defer src="lijn.js?v=59"></script>
-  <script defer src="speler.js?v=60"></script>
+  <script defer src="speler.js?v=69"></script>
   <style>
     #feest{text-align:center;padding-top:clamp(.15rem,2svh,1.3rem)}
     #feest h1{margin:.12em auto .4em}
@@ -45,7 +45,10 @@
     #avatarKeuze{text-align:center}
     #avatarKeuze h2{font:630 clamp(1.6rem,7vw,2.1rem)/1.1 var(--titel);color:#fff3dd;margin:.2rem 0 .45rem}
     #avatarStatus{color:var(--mist);font-size:.98rem;text-wrap:pretty}
+    #vasteDanser{width:min(46vw,30svh,12rem);height:auto;margin:1.35rem auto;border-radius:1.5rem;
+      border:2px solid #ffde76;box-shadow:0 .4rem 1.4rem #041633}
     #avatarGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.64rem;margin:1.15rem auto}
+    #avatarGrid:has(> :nth-child(13)) button:last-child{grid-column:2/4;justify-self:center;width:50%}
     #avatarGrid button{min-width:0;position:relative;display:grid;place-items:center;padding:.3rem 0;
       height:clamp(4.5rem,min(26vw,16svh),8.5rem);color:var(--mist);border:1px solid var(--rand);
       background:radial-gradient(ellipse at 50% 70%,#2c619b,#132e60);box-shadow:0 3px #041633}
@@ -83,6 +86,8 @@
     }
     @media(max-height:500px) and (min-width:540px){
       #avatarGrid{grid-template-columns:repeat(6,minmax(0,1fr))}
+      #avatarGrid:has(> :nth-child(13)){grid-template-columns:repeat(7,minmax(0,1fr))}
+      #avatarGrid:has(> :nth-child(13)) button:last-child{grid-column:auto;width:100%}
       #feest[data-dansers] h1{display:none}
     }
     #duelWinnaar{margin:.65rem auto;font:620 1.24rem/1.2 var(--titel);color:var(--goud)}
@@ -224,6 +229,7 @@
       </section>
       <section id="avatarKeuze" hidden aria-labelledby="avatarTitel">
         <h2 id="avatarTitel">Kies je danser</h2>
+        <img class="danser" id="vasteDanser" alt="Jouw danser" hidden>
         <p id="avatarStatus" role="status"></p>
         <div id="avatarGrid" role="group" aria-labelledby="avatarTitel"></div>
       </section>
